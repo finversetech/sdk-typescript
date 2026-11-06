@@ -331,6 +331,10 @@ export interface BadRequestModelV2Error {
   message: string;
   details?: string;
   /**
+   * Human-readable error detail safe for display to the end user
+   */
+  display_details?: string;
+  /**
    * The request_id provided in the request header
    */
   request_id: string;
@@ -1228,6 +1232,10 @@ export interface FvEmbeddedErrorModel {
   error_code: string;
   message: string;
   details: string;
+  /**
+   * Human-readable error detail safe for display to the end user
+   */
+  display_details: string;
 }
 
 export interface FvErrorModel {
@@ -1236,6 +1244,10 @@ export interface FvErrorModel {
   code: string;
   message: string;
   details: string;
+  /**
+   * Human-readable error detail safe for display to the end user
+   */
+  display_details: string;
   /**
    * The request_id provided in the request header
    */
@@ -1247,6 +1259,10 @@ export interface FvErrorModelV2 {
   error_code: string;
   message: string;
   details: string;
+  /**
+   * Human-readable error detail safe for display to the end user
+   */
+  display_details: string;
   /**
    * The request_id provided in the request header
    */
