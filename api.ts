@@ -1974,9 +1974,23 @@ export interface LoginField {
   key?: string;
   name?: string;
   /**
-   * could be password, text, number
+   * could be password, text, number, select
    */
   type?: string;
+  /**
+   * This is only applicable when the field type is select
+   */
+  options?: Array<LoginFieldOption>;
+}
+export interface LoginFieldOption {
+  /**
+   * The text displayed in the select element
+   */
+  label: string;
+  /**
+   * The value submitted when this option is selected
+   */
+  value: string;
 }
 export interface LoginIdentity {
   login_identity_id: string;
