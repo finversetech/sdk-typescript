@@ -4046,13 +4046,17 @@ export interface TransactionLimitsResponse {
    */
   max_period_count?: number;
   /**
-   * The maximum amount of money that can be transferred in a single transaction under this mandate. Expressed in currency\'s smallest unit or “minor unit”, as defined in ISO 4217.
+   * The maximum amount of money that can be transferred in a single transaction under this mandate. This is the final limit applied, which may differ from the merchant-requested limit (e.g. capped by the payment method). Expressed in currency\'s smallest unit or “minor unit”, as defined in ISO 4217.
    */
   max_transaction_amount?: number;
   /**
    * The maximum amount of money that can be transferred in a single transaction under this mandate set by the payer. Expressed in currency\'s smallest unit or “minor unit”, as defined in ISO 4217.
    */
   max_transaction_amount_set_by_payer_initial?: number | null;
+  /**
+   * The maximum amount of money per transaction requested by the merchant when creating the mandate. Expressed in currency\'s smallest unit or “minor unit”, as defined in ISO 4217.
+   */
+  max_transaction_amount_requested_by_merchant?: number | null;
   /**
    * Reference calendar periods for the payment limits. Possible values (DAILY, WEEKLY, MONTHLY, QUARTERLY, YEARLY)
    */
