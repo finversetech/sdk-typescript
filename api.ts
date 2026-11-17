@@ -125,6 +125,7 @@ export const AccountTypeSubtypeEnum = {
   PropertyLoan: 'PROPERTY_LOAN',
   TermLoan: 'TERM_LOAN',
   BridgeLoan: 'BRIDGE_LOAN',
+  PrepaidCard: 'PREPAID_CARD',
   Unknown: 'UNKNOWN',
 } as const;
 
