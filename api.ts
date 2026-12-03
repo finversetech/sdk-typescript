@@ -3799,7 +3799,7 @@ export interface SelectPaymentMethodRequest {
   /**
    * Whether the user is on mobile device (only makes a difference if payment_method_provider is KCP)
    */
-  is_mobile?: boolean;
+  is_mobile: boolean | null;
   /**
    * Optional Finverse institution ID (passed through when selecting KCP manual payment flow)
    */
