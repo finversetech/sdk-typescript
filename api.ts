@@ -3558,7 +3558,6 @@ export type PayoutType = (typeof PayoutType)[keyof typeof PayoutType];
 export interface Principal {
   subject: string;
   token?: string;
-  client_id: string;
   customer_app_id: string;
   login_identity_id: string;
   customization_id?: string;
