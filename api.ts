@@ -352,6 +352,68 @@ export interface BalanceHistory {
    */
   currency: string;
 }
+export interface BankFeedAccount {
+  account_id: string;
+  account_name: string;
+  account_currency: string;
+  account_number: string;
+  account_number_masked: string;
+  account_type: AccountType;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+export interface BankFeedAmount {
+  currency: string;
+  /**
+   * The amount in the currency\'s smallest unit, or \"minor unit\", as defined in ISO 4217. For example, SGD 100.50 is 10050. A debit is negative.
+   */
+  value: number;
+}
+export interface BankFeedTransaction {
+  transaction_id: string;
+  /**
+   * The bank feed account of the transaction. It is an empty string if Finverse saved the transaction without an account.
+   */
+  account_id: string;
+  amount: BankFeedAmount;
+  description: string;
+  posted_date: string;
+  transaction_time?: string | null;
+  transaction_reference?: string;
+  transaction_details: BankFeedTransactionDetails;
+  is_reconciled: boolean;
+  /**
+   * The payment that the transaction is reconciled with
+   */
+  payment_id?: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+/**
+ * For transactions from the United Overseas Bank (UOB) API, the response does not include counterparty_name, fps_reference, type or subtype. For transactions from other banks, it includes each of these fields if the bank shows a value.
+ */
+export interface BankFeedTransactionDetails {
+  /**
+   * The reference that the bank gives the transaction
+   */
+  bank_reference?: string;
+  /**
+   * The name of the other party
+   */
+  counterparty_name?: string;
+  /**
+   * The reference of a payment on FPS, the Hong Kong Faster Payment System
+   */
+  fps_reference?: string;
+  /**
+   * The transaction type that the bank shows
+   */
+  type?: string;
+  /**
+   * The transaction subtype that the bank shows
+   */
+  subtype?: string;
+}
 export interface BankTransferDetails {
   /**
    * The transfer type
@@ -1909,6 +1971,27 @@ export interface ListAccountsResponse {
   accounts?: Array<Account>;
   login_identity?: LoginIdentityShort;
   institution?: InstitutionShort;
+}
+export interface ListBankFeedAccountsResponse {
+  /**
+   * The newest 1,000 bank feed accounts, newest first
+   */
+  accounts: Array<BankFeedAccount>;
+  /**
+   * The number of bank feed accounts of the customer, even if the customer has more than 1,000
+   */
+  total_accounts: number;
+}
+export interface ListBankFeedTransactionsResponse {
+  /**
+   * The bank feed accounts of the transactions in this response, newest first
+   */
+  accounts: Array<BankFeedAccount>;
+  transactions: Array<BankFeedTransaction>;
+  /**
+   * The number of transactions that match the filters
+   */
+  total_transactions: number;
 }
 export interface ListBillsResponse {
   bills: Array<FVBill>;
@@ -4163,6 +4246,289 @@ export interface UserMessage {
    * The actual text value.
    */
   value: string;
+}
+
+/**
+ * BankFeedApi - axios parameter creator
+ */
+export const BankFeedApiAxiosParamCreator = function (configuration?: Configuration) {
+  return {
+    /**
+     * List the bank feed accounts of the customer, newest first. Returns at most 1,000 accounts.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listBankFeedAccounts: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+      const localVarPath = `/bank_feed/accounts`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication Oauth2 required
+      // oauth required
+      await setOAuthToObject(localVarHeaderParameter, 'Oauth2', [], configuration);
+
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = { ...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+    /**
+     * List the bank feed transactions of the customer, newest first. The response also has the bank feed accounts of the returned transactions.
+     * @param {string} [dateFrom] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+     * @param {string} [dateTo] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+     * @param {string} [accountId] Return only the transactions of this bank feed account
+     * @param {number} [offset]
+     * @param {number} [limit]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listBankFeedTransactions: async (
+      dateFrom?: string,
+      dateTo?: string,
+      accountId?: string,
+      offset?: number,
+      limit?: number,
+      options: RawAxiosRequestConfig = {},
+    ): Promise<RequestArgs> => {
+      const localVarPath = `/bank_feed/transactions`;
+      // use dummy base URL string because the URL constructor only accepts absolute URLs.
+      const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+      let baseOptions;
+      if (configuration) {
+        baseOptions = configuration.baseOptions;
+      }
+
+      const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options };
+      const localVarHeaderParameter = {} as any;
+      const localVarQueryParameter = {} as any;
+
+      // authentication Oauth2 required
+      // oauth required
+      await setOAuthToObject(localVarHeaderParameter, 'Oauth2', [], configuration);
+
+      if (dateFrom !== undefined) {
+        localVarQueryParameter['date_from'] =
+          (dateFrom as any) instanceof Date ? (dateFrom as any).toISOString().substring(0, 10) : dateFrom;
+      }
+
+      if (dateTo !== undefined) {
+        localVarQueryParameter['date_to'] =
+          (dateTo as any) instanceof Date ? (dateTo as any).toISOString().substring(0, 10) : dateTo;
+      }
+
+      if (accountId !== undefined) {
+        localVarQueryParameter['account_id'] = accountId;
+      }
+
+      if (offset !== undefined) {
+        localVarQueryParameter['offset'] = offset;
+      }
+
+      if (limit !== undefined) {
+        localVarQueryParameter['limit'] = limit;
+      }
+
+      localVarHeaderParameter['Accept'] = 'application/json';
+
+      setSearchParams(localVarUrlObj, localVarQueryParameter);
+      let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+      localVarRequestOptions.headers = { ...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers };
+
+      return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+      };
+    },
+  };
+};
+
+/**
+ * BankFeedApi - functional programming interface
+ */
+export const BankFeedApiFp = function (configuration?: Configuration) {
+  const localVarAxiosParamCreator = BankFeedApiAxiosParamCreator(configuration);
+  return {
+    /**
+     * List the bank feed accounts of the customer, newest first. Returns at most 1,000 accounts.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async listBankFeedAccounts(
+      options?: RawAxiosRequestConfig,
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ListBankFeedAccountsResponse>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.listBankFeedAccounts(options);
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['BankFeedApi.listBankFeedAccounts']?.[localVarOperationServerIndex]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+    /**
+     * List the bank feed transactions of the customer, newest first. The response also has the bank feed accounts of the returned transactions.
+     * @param {string} [dateFrom] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+     * @param {string} [dateTo] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+     * @param {string} [accountId] Return only the transactions of this bank feed account
+     * @param {number} [offset]
+     * @param {number} [limit]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    async listBankFeedTransactions(
+      dateFrom?: string,
+      dateTo?: string,
+      accountId?: string,
+      offset?: number,
+      limit?: number,
+      options?: RawAxiosRequestConfig,
+    ): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<ListBankFeedTransactionsResponse>> {
+      const localVarAxiosArgs = await localVarAxiosParamCreator.listBankFeedTransactions(
+        dateFrom,
+        dateTo,
+        accountId,
+        offset,
+        limit,
+        options,
+      );
+      const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+      const localVarOperationServerBasePath =
+        operationServerMap['BankFeedApi.listBankFeedTransactions']?.[localVarOperationServerIndex]?.url;
+      return (axios, basePath) =>
+        createRequestFunction(
+          localVarAxiosArgs,
+          globalAxios,
+          BASE_PATH,
+          configuration,
+        )(axios, localVarOperationServerBasePath || basePath);
+    },
+  };
+};
+
+/**
+ * BankFeedApi - factory interface
+ */
+export const BankFeedApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
+  const localVarFp = BankFeedApiFp(configuration);
+  return {
+    /**
+     * List the bank feed accounts of the customer, newest first. Returns at most 1,000 accounts.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listBankFeedAccounts(options?: RawAxiosRequestConfig): AxiosPromise<ListBankFeedAccountsResponse> {
+      return localVarFp.listBankFeedAccounts(options).then((request) => request(axios, basePath));
+    },
+    /**
+     * List the bank feed transactions of the customer, newest first. The response also has the bank feed accounts of the returned transactions.
+     * @param {string} [dateFrom] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+     * @param {string} [dateTo] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+     * @param {string} [accountId] Return only the transactions of this bank feed account
+     * @param {number} [offset]
+     * @param {number} [limit]
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    listBankFeedTransactions(
+      dateFrom?: string,
+      dateTo?: string,
+      accountId?: string,
+      offset?: number,
+      limit?: number,
+      options?: RawAxiosRequestConfig,
+    ): AxiosPromise<ListBankFeedTransactionsResponse> {
+      return localVarFp
+        .listBankFeedTransactions(dateFrom, dateTo, accountId, offset, limit, options)
+        .then((request) => request(axios, basePath));
+    },
+  };
+};
+
+/**
+ * BankFeedApi - interface
+ */
+export interface BankFeedApiInterface {
+  /**
+   * List the bank feed accounts of the customer, newest first. Returns at most 1,000 accounts.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  listBankFeedAccounts(options?: RawAxiosRequestConfig): AxiosPromise<ListBankFeedAccountsResponse>;
+
+  /**
+   * List the bank feed transactions of the customer, newest first. The response also has the bank feed accounts of the returned transactions.
+   * @param {string} [dateFrom] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+   * @param {string} [dateTo] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+   * @param {string} [accountId] Return only the transactions of this bank feed account
+   * @param {number} [offset]
+   * @param {number} [limit]
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  listBankFeedTransactions(
+    dateFrom?: string,
+    dateTo?: string,
+    accountId?: string,
+    offset?: number,
+    limit?: number,
+    options?: RawAxiosRequestConfig,
+  ): AxiosPromise<ListBankFeedTransactionsResponse>;
+}
+
+/**
+ * BankFeedApi - object-oriented interface
+ */
+export class BankFeedApi extends BaseAPI implements BankFeedApiInterface {
+  /**
+   * List the bank feed accounts of the customer, newest first. Returns at most 1,000 accounts.
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public listBankFeedAccounts(options?: RawAxiosRequestConfig) {
+    return BankFeedApiFp(this.configuration)
+      .listBankFeedAccounts(options)
+      .then((request) => request(this.axios, this.basePath));
+  }
+
+  /**
+   * List the bank feed transactions of the customer, newest first. The response also has the bank feed accounts of the returned transactions.
+   * @param {string} [dateFrom] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+   * @param {string} [dateTo] ISO format (YYYY-MM-DD), inclusive. The API compares this date with the transaction time in UTC. A transaction without a transaction time never matches this filter.
+   * @param {string} [accountId] Return only the transactions of this bank feed account
+   * @param {number} [offset]
+   * @param {number} [limit]
+   * @param {*} [options] Override http request option.
+   * @throws {RequiredError}
+   */
+  public listBankFeedTransactions(
+    dateFrom?: string,
+    dateTo?: string,
+    accountId?: string,
+    offset?: number,
+    limit?: number,
+    options?: RawAxiosRequestConfig,
+  ) {
+    return BankFeedApiFp(this.configuration)
+      .listBankFeedTransactions(dateFrom, dateTo, accountId, offset, limit, options)
+      .then((request) => request(this.axios, this.basePath));
+  }
 }
 
 /**
