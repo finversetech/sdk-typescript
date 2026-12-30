@@ -653,6 +653,10 @@ export interface CompositeStatementLink {
 }
 export interface ConfirmPaymentResponse {
   success: boolean;
+  /**
+   * Secret token which lets the end user\'s browser reuse the payment method, only present when a new token was created
+   */
+  payment_method_reuse_token?: string;
 }
 export interface CreateCardRequest {
   card_details: CreateCardRequestCardDetails;
@@ -3907,6 +3911,14 @@ export interface SelectPaymentMethodResponse {
    * URL to redirect to for making the payment
    */
   processor_redirect_uri?: string;
+  /**
+   * ID of the payment method being set up, only present when a stored payment method was created
+   */
+  payment_method_id?: string;
+  /**
+   * Secret token which lets the end user\'s browser reuse the payment method, only present when a new token was created
+   */
+  payment_method_reuse_token?: string;
 }
 export interface SenderAccountFvLinkResponse {
   account_number_masked?: string;
